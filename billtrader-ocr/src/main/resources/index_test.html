@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Welcome</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+
+    <style>
+        .orange_text {
+            color:darkorange;
+            font-weight: bold;
+        }
+        .green_text {
+            color:darkgreen;
+            text-decoration: underline;
+        }
+        .blue_text {
+            color:darkred;
+            text-decoration: underline;
+        }
+        .flex-container {
+            display: flex;
+            justify-content: space-between;
+            margin-left:10px;
+            margin-right:10px;
+        }
+
+        .flex-word {
+            display: flex;
+            flex-wrap: nowrap;
+            flex-direction: row;
+        }
+    </style>
+</head>
+<body>
+    <div id="vueContent">
+        <div class="container" v-if="clicked.word.length > 0">
+                <div class="row">
+                    <div class="col-md-12">
+                        <h3>Searching for <u>{{clicked.word}}</u></h3>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h3 style="color:darkgray">Text (Smart OCR <input type="checkbox" v-model="textTypeNormalized">)</h3><BR>
+                        <div>
+                        ...<span v-for="word in showHighlightedText"><span v-bind:class="{orange_text: word.textHighlight, green_text: word.beforeHighlight && clicked.matchType=='before', blue_text:word.afterHighlight && clicked.matchType == 'after'}">{{word.text}}</span>&nbsp;</span>...
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <input type="radio" id="matchType" v-model="clicked.matchType" value="before">
+                        Look for <u class="green_text" v-show="clicked.matchType=='before'">{{beforeText}}</u><u class="green_text" v-show="clicked.matchType!='before'">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u> before <u class="orange_text">{{clicked.word}}</u><BR>
+                        <span v-show="clicked.matchType=='before'">&nbsp;&nbsp;&nbsp;Drag <input type="range" min="1" max="5" step="1" v-model="clicked.beforeWords"></span> to include more words<BR>
+                        <P></P>
+                        <input type="radio" id="matchType" v-model="clicked.matchType" value="after">
+                        Look for <u class="blue_text" v-show="clicked.matchType=='after'">{{afterText}}</u><u class="green_text" v-show="clicked.matchType!='after'">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u> after <u class="orange_text">{{clicked.word}}</u><BR>
+                        <span v-show="clicked.matchType=='after'">&nbsp;&nbsp;&nbsp;Drag <input type="range" min="1" max="5" step="1" v-model="clicked.afterWords"></span> to include more words<BR>
+                    </div>
+                </div>
+                <BR>
+                <HR>
+                <input type="radio" id="matchType" v-model="clicked.matchType" value="coords">
+                    Coordinates: {{coords}}<BR>
+                    Threshold:<Input type="text" value="20">
+                <HR>
+        </div>
+
+        <div v-for="(line,lineIndex) in lines">
+            <p v-if="showLineSpacer(lineIndex)">
+            </p>
+            <div class="flex-container" >
+                <div v-for="(words,wordsIndex) in line">
+                    <span v-for="(word, wordIndex) in words" style="cursor: pointer" @click="field(word,lineIndex,wordsIndex,wordIndex)">
+                        <span v-bind:class="{ orange_text:word.selected}"  >{{word.text}}</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+</body>
+</html>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<script src="https://code.jquery.com/ui/1.11.4/jquery-ui.min.js"
+        integrity="sha256-xNjb53/rY+WmG+4L6tTl9m6PpqknWZvRt0rO1SRnJzw=" crossorigin="anonymous"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/2.5.13/vue.js"></script>
+
+<script type="text/javascript">
+    "use strict";
+    $( function() {
+        $( "#slider" ).slider();
+    } );
+
+    var app = new Vue({
+        el: "#vueContent",
+        data: {
+            clicked:{
+                word:"",
+                line:"",
+                lineIndex:-1,
+                wordsIndex:-1,
+                wordIndex:-1,
+                beforeWords:1,
+                afterWords:1,
+                matchType:"before"
+            },
+            textTypeNormalized:true,
+            prevLineCoordDiff : 0,
+            checkCoordDiff: false,
+            coords:"",
+            source: {
+                normalisedLines: [],
+                originalLines:[]
+            },
+
+            maxCol: 0
+        },
+        methods:{
+            showLineSpacer: function(lineIndex){
+                if (lineIndex == 0){
+                    this.checkCoordDiff=true;
+                    return false
+                } {
+                    var currLineCoordDiff  = Number(this.lines[lineIndex][0][0].coords.split(" ")[1]) -
+                    Number(this.lines[lineIndex-1][0][0].coords.split(" ")[1]);
+                    var result =  this.checkCoordDiff && (currLineCoordDiff > this.prevLineCoordDiff);
+                    this.checkCoordDiff=!result;
+                    this.prevLineCoordDiff = currLineCoordDiff;
+                    return result;
+                }
+            },
+           field:function(word,lineIndex,wordsIndex,wordIndex){
+               this.clicked.lineIndex = lineIndex;
+               this.clicked.wordsIndex = wordsIndex;
+               this.clicked.wordIndex = wordIndex;
+               this.clicked.word = word.text;
+               this.clicked.line = this.lines[lineIndex][wordsIndex].map( word => word.text).join(" ");
+               this.coords = word.coords.split(" ").join(",");
+           }
+        },
+        computed: {
+            showHighlightedText:function(){
+                var that = this;
+                var startPos = that.sourceText.join(" ").indexOf(that.clicked.word) - 50;
+                var endPos = that.sourceText.join(" ").indexOf(that.clicked.word)+that.clicked.word.length+50;
+                return that.sourceText.join(" ").substring(startPos,endPos).split(" ").map(function(word){
+                    return {
+                        text: word,
+                        textHighlight:word == that.clicked.word,
+                        beforeHighlight: that.beforeText.indexOf(word) > -1,
+                        afterHighlight: that.afterText.indexOf(word) > -1,
+                    }
+                });
+
+            },
+            sourceText:function(){
+                var that = this;
+                if (that.source.normalizedText && that.source.originalText){
+                    if (that.textTypeNormalized) {
+                        return that.source.normalizedText.split(" ")
+                    } else {
+                        return that.source.originalText.split(" ")
+                    }
+                } else {
+                    return "";
+                }
+            },
+            beforeText: function(){
+                var that = this;
+                if (that.source.normalizedText && that.source.originalText) {
+                    if (that.sourceText.indexOf(that.clicked.word) == -1) {
+                        return "";
+                    }
+                    var endIndex = that.sourceText.indexOf(that.clicked.word);
+                    var startIndex = Number(endIndex) - Number(that.clicked.beforeWords);
+                    startIndex = (startIndex < 0) ? 0 : startIndex;
+                    return that.sourceText.slice(startIndex, endIndex).join(" ");
+                } else {
+                    return "";
+                }
+            },
+            afterText: function(){
+                var that = this;
+                if (that.source.normalizedText && that.source.originalText) {
+                    if (that.sourceText.indexOf(that.clicked.word) == -1) {
+                        return "";
+                    }
+                    var startIndex = that.sourceText.indexOf(that.clicked.word) + 1;
+                    var endIndex = Number(startIndex) + Number(that.clicked.afterWords);
+                    endIndex = (endIndex > that.sourceText.length) ? that.sourceText.length : endIndex;
+
+                    return that.sourceText.slice(startIndex, endIndex).join(" ");
+                }else {
+                    return "";
+                }
+            },
+            lines: function(){
+                var matrix = {};
+                var that = this;
+                var maxCol = 0;
+                var sourceLines =  that.textTypeNormalized ? that.source.normalisedLines : that.source.originalLines;
+                sourceLines.forEach( function(sourceLine){
+                    var line = sourceLine.line;
+                    var col = sourceLine.col;
+                    maxCol = col > maxCol ? col : that.maxCol;
+                    if (!matrix[line]) {
+                        matrix[line] = {};
+                    }
+                    if(!matrix[line][col]) {
+                        matrix[line][col] = {};
+                    }
+                    matrix[line][col] = sourceLine.words;
+                    matrix[line][col].forEach(function(word){
+                        if (word.text == that.clicked.word){
+                            word.selected = true;
+                        } else {
+                            word.selected = false;
+                        }
+                    });
+                });
+                return matrix;
+            }
+        },
+        mounted:function() {
+            var that = this;
+            $.ajax({
+                type: "get",
+                url: "/load?id=9139030542",
+                timeout: 100000
+            }).done(function (data) {
+                that.source = data;
+            });
+        }
+    });
+
+    //Alternative row : Zebra coloring
+</script>
+

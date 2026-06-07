@@ -1,0 +1,124 @@
+com.jenrise.bt {
+  project {
+    name = "Billtrader Client"
+    revision = "1.1"
+  }
+
+  btserver {
+    id = "FBRICE_CONNECT",
+    host = "www.billtrader.com.au",
+    port = 80,
+    protocol = "http"
+    user = "fbrice"
+    password = "a3onF!ux"
+  }
+
+  remoteurls {
+    createInvoice {
+      getUnpublishedBills = "getReady2PublishBills/Inbox_"
+      markBillAsPublished = "markBillsAsPublished/Inbox_"
+      markErrorWhilePublishing = "markBillsAsError/Inbox_"
+
+      chkUnpublisheBills = "chkUnpublisheBills/Inbox_"
+      markChkAsSuccess = "markChkAsSuccess/Inbox_"
+      markChkAsError = "markChkAsError/Inbox_"
+
+      getVendorCheckBills = "getVendorCheckBills/Inbox_"
+      storeVendorCheck = "storeVendorCheck/Inbox_"
+    }
+
+    payInvoice {
+      getUnpublishedBills = "getReady2PublishBills/Paid_"
+      markBillAsPublished = "markBillsAsPublished/Paid_"
+      markErrorWhilePublishing = "markBillsAsError/Paid_"
+    }
+
+    caseOwner {
+      fetch = "getPendingCaseOwnerBills/Inbox_"
+      callback = "caseOwnerDetails/Inbox_"
+    }
+
+    disSepCheck {
+        fetch = "getDisbSepBills/Inbox_"
+        callback = "updateDisbSepBills/Inbox_"
+    }
+  }
+
+  sqlserver {
+    ip = "192.168.10.238"
+    database = "Inproma"
+    user="svc_billtrader"
+    password = "Just1nC@se"
+    demo=false
+  }
+
+  settings {
+    domain = "fbrice.com.au",
+    system = "Inprotech",
+    runEverySeconds=30,
+    vendorCheck {
+      substitutes {
+    find =    ["\\.","-","&","\\+","LLP","Office","Associates","LTD","CO","PARTNERS","FIRM","Partner","LIMITED","LLC","Attorneys","Property","Law","Law","Law","P.C.","IP","INC","\\(","\\)","Co","IP","Patent","Patent","Patent","Trademark","Trademark","Trademark","Attorney","Attorney","Attorney","L.L.P.","L.L.C.","I.P.","and"]
+    replace =  ["","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""]
+}
+    }
+    currency{
+      code{
+        maxChars = 2
+        substitutes {
+          find =    ["EUR","WST"]
+          replace =  ["EP","WST"]
+        }
+      }
+    }
+
+    inprotech {
+      login  = "billtrader"
+      homeCurrency = "AUD"
+      createInvoice {
+        taxTreatment=8003
+        taxCode="0"
+        entityCode="FBRS"
+        profitCentreCode="AC"
+        expenseAccount=15
+        paymentTermCode=12
+        servWipCode="0190#0191"
+        disbWipCode="0192"
+        marginCode=1
+        exchangeRate {
+          publish { // Invoice currency
+            homeCurrRate = false // When the invoice is in home currency
+            nonHomeCurrRate = false // When the invoice is in currency other than home currency
+          }
+          notFoundUse="BUYRATE" // BANKRATE
+        }
+      }
+      payInvoice {
+        currencies= ["AU","US","GB"]
+        bankDetails = ["3400;29-060-7969","3400;FBRPLUSD01","3400;FBRPLGBP01"]
+        bankNameNo="3400"
+        bankAccountId="29-060-7969"
+        entityCode="FBRS"
+        exchangeRate {
+          publish { // Payment currency
+            homeCurrRate = false // When the payment is done in home currency
+            nonHomeCurrRate = true // When the payment is done in non home currency
+          }
+          notFoundUse="BANKRATE" // BUYRATE
+        }
+      }
+    }
+    aderant {
+      createInvoice {
+
+      }
+      payInvoice {
+        officeCode = ""
+        bankCode = ""
+        userId = ""
+      }
+    }
+
+
+  }
+}

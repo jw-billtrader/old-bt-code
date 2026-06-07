@@ -1,0 +1,13 @@
+
+
+
+
+IF @psCURRENCY is US AND  @pbEXCHRTFLAG = 0
+BEGIN
+    set accoundid = 478
+END
+
+IF @psCURRENCY is GBP AND  @pbEXCHRTFLAG = 0
+BEGIN
+    set accoundid = 479
+END

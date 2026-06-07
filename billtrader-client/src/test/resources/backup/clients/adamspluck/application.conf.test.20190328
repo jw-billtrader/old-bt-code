@@ -1,0 +1,115 @@
+com.jenrise.bt {
+  project {
+    name = "Billtrader Client"
+    revision = "1.1"
+  }
+
+  server {
+    id = "",
+    host = "13.250.138.171"
+    port = "9090"
+    protocol = "http"
+    user = "adams"
+    password = "c8tchM3"
+  }
+
+  urls {
+    createInvoice {
+      getUnpublishedBills = "getReady2PublishBills/Inbox_"
+      markBillAsPublished = "markBillsAsPublished/Inbox_"
+      markErrorWhilePublishing = "markBillsAsError/Inbox_"
+
+      chkUnpublisheBills = "chkUnpublisheBills/Inbox_"
+      markChkAsSuccess = "markChkAsSuccess/Inbox_"
+      markChkAsError = "markChkAsError/Inbox_"
+
+      getVendorCheckBills = "getVendorCheckBills/Inbox_"
+      storeVendorCheck = "storeVendorCheck/Inbox_"
+    }
+
+    payInvoice {
+      getUnpublishedBills = "getReady2PublishBills/Paid_"
+      markBillAsPublished = "markBillsAsPublished/Paid_"
+      markErrorWhilePublishing = "markBillsAsError/Paid_"
+    }
+  }
+
+  scheduler {
+    runEverySeconds = "30"
+  }
+
+  sqlserver {
+    ip = "10.0.0.49"
+    database = "INPROTST"
+    user="SYSADM"
+    password = "SYSADM"
+    demo=false
+  }
+
+  settings {
+    domain = "adamspluck.com.au"
+    system = "Inprotech"
+    inprotech {
+      login  = "hazel"
+      homeCurrency = "AUD"
+      vendorCheck {
+        substitutes {
+          find =    ["\\.","-","&","\\+"," LLP"," Office"," Associates"," LTD"," CO"," PARTNERS"," FIRM"," Partner"," LIMITED"," LLC"," Attorneys"," Property"," Law"," P.C."," IP"," INC","\\(","\\)"," Co "]
+          replace =  ["",""," "," ","","","","","","","","","","","","","","","","","",""," "]
+        }
+      }
+      createInvoice {
+        taxTreatment=8003
+        taxCode="0"
+        entityCode="000001"
+        profitCentreCode="00"
+        expenseAccount=134
+        paymentTermCode=10
+        servWipCode="FOR"
+        disbWipCode="FOR"
+        marginCode=501
+        exchangeRate {
+          publish {
+            homeCurrRate = false
+            nonHomeCurrRate = false
+          }
+          notFoundUse="BUYRATE" // BANKRATE
+        }
+      }
+      payInvoice {
+        currencies= ["AUD"]
+        bankDetails = ["4230;2845-58012"]
+        bankNameNo="4230"
+        bankAccountId="2845-58012"
+        entityCode="000001"
+        exchangeRate {
+          publish {
+            homeCurrRate = true
+            nonHomeCurrRate = true
+          }
+          notFoundUse="BUYRATE" // BUYRATE
+        }
+      }
+    }
+    aderant {
+      createInvoice {
+
+      }
+      payInvoice {
+        officeCode = ""
+        bankCode = ""
+        userId = ""
+      }
+    }
+
+    currency{
+      code{
+        maxChars = 3
+        substitutes {
+          find =    []
+          replace =  []
+        }
+      }
+    }
+  }
+}
